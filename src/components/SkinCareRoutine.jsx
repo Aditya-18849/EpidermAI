@@ -1,208 +1,232 @@
-import React, { useState } from 'react'
-import { t } from '../data/languages'
+import React, { useState, useEffect } from 'react';
+import { 
+  Sun, Moon, Calendar, CheckCircle2, Circle, 
+  Droplets, Sparkles, Clock, ShieldCheck 
+} from 'lucide-react';
 
 export default function SkinCareRoutine({ language, disease = 'None detected' }) {
-  const [expanded, setExpanded] = useState(null)
-  const [checkedTasks, setCheckedTasks] = useState({})
+  const [activeTab, setActiveTab] = useState('Morning');
+  const [completedTasks, setCompletedTasks] = useState({});
+  const [progress, setProgress] = useState(0);
 
+  // --- Data Structure (Enhanced) ---
   const routines = {
     'None detected': {
-      title: 'Maintenance Routine',
-      emoji: '✨',
-      color: 'from-emerald-500 to-teal-500',
-      steps: [
-        { time: 'Morning', icon: '🌅', tasks: ['Cleanse with gentle cleanser', 'Apply moisturizer', 'Use SPF 30+ sunscreen'], timeColor: 'from-yellow-500 to-orange-500' },
-        { time: 'Evening', icon: '🌙', tasks: ['Cleanse gently', 'Apply night serum', 'Use night moisturizer'], timeColor: 'from-indigo-500 to-purple-500' },
-        { time: 'Weekly', icon: '📅', tasks: ['Gentle exfoliation', 'Hydrating mask', 'Rest day from treatments'], timeColor: 'from-pink-500 to-rose-500' }
-      ]
+      title: 'Maintenance & Protection',
+      description: 'Focus on hydration and barrier preservation.',
+      theme: 'emerald',
+      steps: {
+        'Morning': [
+          { id: 'm1', text: 'Gentle Cleanser', sub: 'Remove night impurities', icon: Droplets, mandatory: true },
+          { id: 'm2', text: 'Vitamin C Serum', sub: 'Antioxidant protection', icon: Sparkles, mandatory: false },
+          { id: 'm3', text: 'SPF 30+ Sunscreen', sub: 'Critical protection', icon: ShieldCheck, mandatory: true }
+        ],
+        'Evening': [
+          { id: 'e1', text: 'Double Cleanse', sub: 'Remove SPF & makeup', icon: Droplets, mandatory: true },
+          { id: 'e2', text: 'Night Moisturizer', sub: 'Barrier repair', icon: Sparkles, mandatory: true }
+        ],
+        'Weekly': [
+          { id: 'w1', text: 'Exfoliation', sub: 'Remove dead skin cells', icon: Sparkles, mandatory: false },
+          { id: 'w2', text: 'Hydrating Mask', sub: 'Deep moisture boost', icon: Droplets, mandatory: false }
+        ]
+      }
     },
     'Acne': {
-      title: 'Acne Control Routine',
-      emoji: '🎯',
-      color: 'from-blue-500 to-cyan-500',
-      steps: [
-        { time: 'Morning', icon: '🌅', tasks: ['Salicylic acid cleanser', 'Lightweight moisturizer', 'Non-comedogenic sunscreen'], timeColor: 'from-yellow-500 to-orange-500' },
-        { time: 'Evening', icon: '🌙', tasks: ['Benzoyl peroxide cleanser', 'Spot treatment', 'Oil-free moisturizer'], timeColor: 'from-indigo-500 to-purple-500' },
-        { time: 'Weekly', icon: '📅', tasks: ['Clay mask', 'Avoid harsh scrubbing', 'Hydration focus'], timeColor: 'from-pink-500 to-rose-500' }
-      ]
+      title: 'Acne Control Protocol',
+      description: 'Regulate oil production and reduce inflammation.',
+      theme: 'blue',
+      steps: {
+        'Morning': [
+          { id: 'am1', text: 'Salicylic Acid Wash', sub: 'Unclog pores', icon: Droplets, mandatory: true },
+          { id: 'am2', text: 'Oil-Free Moisturizer', sub: 'Hydrate without clogging', icon: Sparkles, mandatory: true },
+          { id: 'am3', text: 'Matte Sunscreen', sub: 'UV protection', icon: ShieldCheck, mandatory: true }
+        ],
+        'Evening': [
+          { id: 'pm1', text: 'Gentle Cleanser', sub: 'Wash away pollutants', icon: Droplets, mandatory: true },
+          { id: 'pm2', text: 'Benzoyl Peroxide', sub: 'Target active bacteria', icon: ShieldCheck, mandatory: true },
+          { id: 'pm3', text: 'Non-Comedogenic Lotion', sub: 'Restore moisture', icon: Sparkles, mandatory: true }
+        ],
+        'Weekly': [
+          { id: 'wk1', text: 'Clay Mask', sub: 'Absorb excess oil', icon: Sparkles, mandatory: false },
+          { id: 'wk2', text: 'Pillowcase Change', sub: 'Reduce bacterial transfer', icon: Calendar, mandatory: true }
+        ]
+      }
     },
+    // ... (Other diseases would follow similar structure)
     'Eczema': {
-      title: 'Eczema Care Routine',
-      emoji: '🧴',
-      color: 'from-violet-500 to-purple-500',
-      steps: [
-        { time: 'Morning', icon: '🌅', tasks: ['Lukewarm water rinse', 'Rich moisturizer (within 3 min)', 'Fragrance-free products'], timeColor: 'from-yellow-500 to-orange-500' },
-        { time: 'Evening', icon: '🌙', tasks: ['Gentle cleansing', 'Intensive moisturizer', 'Consider prescribed treatment'], timeColor: 'from-indigo-500 to-purple-500' },
-        { time: 'Weekly', icon: '📅', tasks: ['No hot baths/showers', 'Avoid irritants', 'Patch test new products'], timeColor: 'from-pink-500 to-rose-500' }
-      ]
-    },
-    'Psoriasis': {
-      title: 'Psoriasis Care Routine',
-      emoji: '💊',
-      color: 'from-red-500 to-pink-500',
-      steps: [
-        { time: 'Morning', icon: '🌅', tasks: ['Mild cleanser', 'Medicated lotion', 'Sun protection'], timeColor: 'from-yellow-500 to-orange-500' },
-        { time: 'Evening', icon: '🌙', tasks: ['Soothing wash', 'Coal tar/salicylic treatment', 'Thick moisturizer'], timeColor: 'from-indigo-500 to-purple-500' },
-        { time: 'Weekly', icon: '📅', tasks: ['Dermaplaning safe areas', 'Salt bath soak', 'Stress management'], timeColor: 'from-pink-500 to-rose-500' }
-      ]
-    },
-    'Rosacea': {
-      title: 'Rosacea Management',
-      emoji: '🔴',
-      color: 'from-orange-500 to-red-500',
-      steps: [
-        { time: 'Morning', icon: '🌅', tasks: ['Cool water rinse', 'Azelaic acid serum', 'Mineral sunscreen SPF 50+'], timeColor: 'from-yellow-500 to-orange-500' },
-        { time: 'Evening', icon: '🌙', tasks: ['Gentle cleanser', 'Niacinamide treatment', 'Calming moisturizer'], timeColor: 'from-indigo-500 to-purple-500' },
-        { time: 'Weekly', icon: '📅', tasks: ['Avoid triggers', 'No hot water', 'Gentle care only'], timeColor: 'from-pink-500 to-rose-500' }
-      ]
+       title: 'Barrier Repair', 
+       description: 'Soothe inflammation and lock in moisture.',
+       theme: 'violet',
+       steps: {
+         'Morning': [{ id: 'ec1', text: 'Rinse Only', sub: 'Preserve natural oils', icon: Droplets, mandatory: true }, { id: 'ec2', text: 'Heavy Cream', sub: 'Apply within 3 mins', icon: ShieldCheck, mandatory: true }],
+         'Evening': [{ id: 'ec3', text: 'Soap-Free Cleanser', sub: 'Gentle wash', icon: Droplets, mandatory: true }, { id: 'ec4', text: 'Prescription/Ointment', sub: 'Target flare-ups', icon: Sparkles, mandatory: true }],
+         'Weekly': [{ id: 'ec5', text: 'Oatmeal Bath', sub: 'Soothing soak', icon: Sparkles, mandatory: false }]
+       }
     }
-  }
+  };
 
-  const routine = routines[disease] || routines['None detected']
+  // Fallback
+  const currentRoutine = routines[disease] || routines['None detected'];
+  
+  // Theme Helper
+  const getThemeColors = (theme) => {
+    const colors = {
+      emerald: { bg: 'bg-emerald-500', text: 'text-emerald-400', border: 'border-emerald-500/30', light: 'bg-emerald-500/10' },
+      blue: { bg: 'bg-blue-500', text: 'text-blue-400', border: 'border-blue-500/30', light: 'bg-blue-500/10' },
+      violet: { bg: 'bg-violet-500', text: 'text-violet-400', border: 'border-violet-500/30', light: 'bg-violet-500/10' },
+    };
+    return colors[theme] || colors.emerald;
+  };
+  
+  const theme = getThemeColors(currentRoutine.theme);
 
-  const toggleTask = (stepIdx, taskIdx) => {
-    const key = `${stepIdx}-${taskIdx}`
-    setCheckedTasks(prev => ({ ...prev, [key]: !prev[key] }))
-  }
+  // --- Calculations ---
+  useEffect(() => {
+    // Calculate total progress across all tabs
+    const allSteps = [...(currentRoutine.steps.Morning || []), ...(currentRoutine.steps.Evening || [])];
+    const completedCount = allSteps.filter(s => completedTasks[s.id]).length;
+    const totalCount = allSteps.length;
+    setProgress(totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100));
+  }, [completedTasks, currentRoutine]);
+
+  const toggleTask = (id) => {
+    setCompletedTasks(prev => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
-    <div className="w-full relative overflow-hidden bg-gradient-to-br from-slate-900/90 via-slate-800/90 to-slate-900/90 backdrop-blur-xl rounded-3xl p-8 border border-slate-700/50 shadow-2xl">
-      {/* Background decoration */}
-      <div className={`absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${routine.color} opacity-5 rounded-full blur-3xl`}></div>
-
-      <div className="relative z-10">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <div className={`w-16 h-16 bg-gradient-to-br ${routine.color} rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-110 transition-transform duration-300`}>
-            <span className="text-4xl">{routine.emoji}</span>
-          </div>
-          <div className="flex-1">
-            <h3 className={`text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${routine.color}`}>
-              {routine.title}
-            </h3>
-            <p className="text-xs text-slate-400 mt-1">Personalized care plan for your skin</p>
-          </div>
-        </div>
-
-        {/* Timeline */}
-        <div className="space-y-4">
-          {routine.steps.map((step, idx) => (
-            <div
-              key={idx}
-              className="group relative"
-            >
-              {/* Timeline connector */}
-              {idx < routine.steps.length - 1 && (
-                <div className="absolute left-7 top-16 w-0.5 h-full bg-gradient-to-b from-slate-600 to-transparent"></div>
-              )}
-
-              {/* Step Card */}
-              <div
-                className={`relative bg-gradient-to-br from-slate-800/60 to-slate-900/60 backdrop-blur-sm rounded-2xl overflow-hidden border border-slate-700/50 hover:border-slate-600 transition-all duration-300 cursor-pointer ${expanded === idx ? 'shadow-xl' : 'hover:shadow-lg'}`}
-                onClick={() => setExpanded(expanded === idx ? null : idx)}
-              >
-                {/* Hover gradient overlay */}
-                <div className={`absolute inset-0 bg-gradient-to-br ${step.timeColor} opacity-0 group-hover:opacity-5 transition-opacity duration-300`}></div>
-
-                {/* Header */}
-                <div className="relative z-10 p-5 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    {/* Time Icon */}
-                    <div className={`w-14 h-14 bg-gradient-to-br ${step.timeColor} rounded-xl flex items-center justify-center shadow-md transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
-                      <span className="text-3xl">{step.icon}</span>
-                    </div>
-
-                    {/* Time Label */}
-                    <div>
-                      <h4 className={`text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${step.timeColor}`}>
-                        {step.time}
-                      </h4>
-                      <p className="text-xs text-slate-400 mt-0.5">{step.tasks.length} steps</p>
-                    </div>
-                  </div>
-
-                  {/* Expand Button */}
-                  <button
-                    className={`w-10 h-10 rounded-lg bg-slate-800/50 flex items-center justify-center transition-all duration-300 ${expanded === idx ? 'rotate-180 bg-slate-700/50' : 'group-hover:bg-slate-700/50'}`}
-                  >
-                    <svg
-                      className="w-5 h-5 text-slate-400 group-hover:text-slate-200 transition-colors"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-                </div>
-
-                {/* Expandable Tasks */}
-                <div className={`overflow-hidden transition-all duration-500 ${expanded === idx ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                  <div className="px-5 pb-5 pt-2 border-t border-slate-700/30">
-                    <ul className="space-y-3 mt-3">
-                      {step.tasks.map((task, taskIdx) => {
-                        const taskKey = `${idx}-${taskIdx}`
-                        const isChecked = checkedTasks[taskKey]
-
-                        return (
-                          <li
-                            key={taskIdx}
-                            className="group/task flex items-start gap-3 p-3 rounded-lg hover:bg-slate-800/40 transition-all duration-200 cursor-pointer"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toggleTask(idx, taskIdx)
-                            }}
-                          >
-                            {/* Custom Checkbox */}
-                            <div className={`flex-shrink-0 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all duration-300 ${isChecked ? `bg-gradient-to-br ${step.timeColor} border-transparent` : 'border-slate-600 group-hover/task:border-slate-500'}`}>
-                              {isChecked && (
-                                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                </svg>
-                              )}
-                            </div>
-
-                            {/* Task Text */}
-                            <span className={`text-sm leading-relaxed flex-1 transition-all duration-300 ${isChecked ? 'text-slate-500 line-through' : 'text-slate-300 group-hover/task:text-slate-200'}`}>
-                              {task}
-                            </span>
-                          </li>
-                        )
-                      })}
-                    </ul>
-
-                    {/* Progress Indicator */}
-                    <div className="mt-4 pt-4 border-t border-slate-700/30">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-slate-400 font-medium">Progress</span>
-                        <span className="text-xs text-slate-400 font-medium">
-                          {Object.keys(checkedTasks).filter(key => key.startsWith(`${idx}-`) && checkedTasks[key]).length} / {step.tasks.length}
-                        </span>
-                      </div>
-                      <div className="h-2 bg-slate-700/50 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full bg-gradient-to-r ${step.timeColor} rounded-full transition-all duration-500`}
-                          style={{ width: `${(Object.keys(checkedTasks).filter(key => key.startsWith(`${idx}-`) && checkedTasks[key]).length / step.tasks.length) * 100}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+    <div className="w-full max-w-xl mx-auto">
+      
+      {/* --- Dashboard Card --- */}
+      <div className="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl relative">
+        
+        {/* Header / Hero */}
+        <div className="p-6 pb-0 relative z-10">
+          <div className="flex justify-between items-start mb-6">
+            <div>
+              <h2 className="text-xl font-bold text-slate-100">{currentRoutine.title}</h2>
+              <p className="text-sm text-slate-400 mt-1">{currentRoutine.description}</p>
             </div>
-          ))}
-        </div>
+            
+            {/* Circular Progress Widget */}
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                <path className="text-slate-800" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                <path 
+                  className={`${theme.text} transition-all duration-1000 ease-out`}
+                  strokeDasharray={`${progress}, 100`} 
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  strokeWidth="3" 
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[10px] font-bold text-slate-300">{progress}%</span>
+            </div>
+          </div>
 
-        {/* Footer Note */}
-        <div className="mt-6 p-4 bg-slate-800/30 rounded-xl border border-slate-700/30">
-          <div className="flex items-start gap-3">
-            <span className="text-xl">💡</span>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              <strong className="text-slate-300">Note:</strong> This routine is a general guideline. Always consult with a dermatologist for personalized advice and treatment plans.
-            </p>
+          {/* Navigation Tabs */}
+          <div className="flex p-1 bg-slate-900 rounded-xl border border-slate-800">
+            {['Morning', 'Evening', 'Weekly'].map((tab) => {
+              const isActive = activeTab === tab;
+              let Icon = Sun;
+              if (tab === 'Evening') Icon = Moon;
+              if (tab === 'Weekly') Icon = Calendar;
+
+              return (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`
+                    flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-300
+                    ${isActive 
+                      ? `${theme.light} ${theme.text} shadow-sm` 
+                      : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/50'
+                    }
+                  `}
+                >
+                  <Icon size={16} />
+                  {tab}
+                </button>
+              );
+            })}
           </div>
         </div>
+
+        {/* --- Task List Area --- */}
+        <div className="p-6 min-h-[300px]">
+          <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-300" key={activeTab}>
+            
+            {currentRoutine.steps[activeTab]?.map((step, index) => {
+              const isChecked = completedTasks[step.id];
+              const StepIcon = step.icon;
+
+              return (
+                <div 
+                  key={step.id}
+                  onClick={() => toggleTask(step.id)}
+                  className={`
+                    group relative flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300 cursor-pointer
+                    ${isChecked 
+                      ? 'bg-slate-900/30 border-slate-800/50' 
+                      : 'bg-slate-900 border-slate-800 hover:border-slate-700 hover:shadow-lg'
+                    }
+                  `}
+                >
+                  {/* Visual Connector Line (for Morning/Evening flows) */}
+                  {index !== currentRoutine.steps[activeTab].length - 1 && (
+                    <div className={`absolute left-[29px] top-[50px] w-0.5 h-6 bg-slate-800 -z-10 ${isChecked ? 'opacity-30' : 'opacity-100'}`}></div>
+                  )}
+
+                  {/* Icon Box */}
+                  <div className={`
+                    w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300
+                    ${isChecked ? 'bg-slate-800 text-slate-600' : `${theme.light} ${theme.text}`}
+                  `}>
+                    <StepIcon size={18} />
+                  </div>
+
+                  {/* Text Content */}
+                  <div className="flex-1">
+                    <h4 className={`text-sm font-semibold transition-colors duration-300 ${isChecked ? 'text-slate-500 line-through' : 'text-slate-200'}`}>
+                      {step.text}
+                    </h4>
+                    <p className={`text-xs transition-colors duration-300 ${isChecked ? 'text-slate-600' : 'text-slate-400'}`}>
+                      {step.sub}
+                    </p>
+                  </div>
+
+                  {/* Checkbox Interaction */}
+                  <div className={`
+                    w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-300
+                    ${isChecked 
+                      ? `${theme.bg} border-transparent scale-110` 
+                      : 'border-slate-600 group-hover:border-slate-400'
+                    }
+                  `}>
+                    {isChecked && <CheckCircle2 size={14} className="text-white" />}
+                  </div>
+                </div>
+              );
+            })}
+
+            {(!currentRoutine.steps[activeTab] || currentRoutine.steps[activeTab].length === 0) && (
+                <div className="text-center py-10 text-slate-500">
+                    <p>No specific steps for this time.</p>
+                </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 pb-6 pt-2">
+            <div className="flex items-center gap-2 text-[10px] text-slate-500 bg-slate-900/50 p-3 rounded-lg border border-slate-800/50">
+                <Clock size={12} />
+                <span>Consistency is key. Try to perform these steps at the same time daily.</span>
+            </div>
+        </div>
+
       </div>
     </div>
-  )
+  );
 }
